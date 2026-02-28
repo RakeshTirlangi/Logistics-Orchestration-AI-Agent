@@ -1,0 +1,1564 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "id": "c3c29d79-dd56-4f07-9b3d-abd6e6cbe974",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "position": [
+        32,
+        400
+      ],
+      "notesInFlow": true,
+      "typeVersion": 1.2,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tuegY6D0wSB1BZxD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"shipment_number\": \"15487-PLO\",\n  \"pickup_location\": \"Centre de Distribution Leclerc\",\n  \"pickup_address\": \"77 Rue Albert Garry, 94450 Limeil-Brévannes\",\n  \"expected_pickup_time\": \"24-09-2024, 09:00:00\",\n  \"temperature_control\": \"Chilled\",\n  \"quantity\": \"12 pallets\",\n  \"destination_store_name\": \"E.Leclerc Store 124\",\n  \"destination_address\": \"43-45 Quai Jules Guesde, 94405 Vitry-sur-Seine\",\n  \"expected_delivery_time\": \"24-09-2024, 18:00:00\",\n  \"sender_name\":\"Jacques Chirac\",\n  \"sender_company\": \"RPR\"\n}\n\n"
+      },
+      "id": "7cd056b5-748e-482b-9244-eb01a5b748ff",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        400,
+        832
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is an email from a customer requesting a shipment:\n\nSubject: {{ $json.subject }}\nBody: {{ $json.text }}\n\nPlease extract all the structured logistics data based on the format provided.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a logistics assistant for a transportation company. \n\nYour job is to extract all structured data from shipping request emails sent by customers (typically retail chains like E.Leclerc). These emails contain information about the sender, shipment pickup and delivery details.\n\nReturn the result as a JSON object with the following fields:\n\n{\n  \"shipment_number\": \"\",\n  \"pickup_location\": \"\",\n  \"pickup_address\": \"\",\n  \"expected_pickup_time\": \"\",\n  \"temperature_control\": \"\",\n  \"quantity\": \"\",\n  \"destination_store_name\": \"\",\n  \"destination_address\": \"\",\n  \"expected_delivery_time\": \"\",\n  \"sender_name\": \"\",\n  \"sender_company\": \"\"\n}\n\nOnly include values mentioned explicitly in the email. Do not infer or guess. If a field is missing, set its value to `null`.\n"
+        }
+      },
+      "id": "136f3666-d1f1-44f3-b51b-d3c3b8c15257",
+      "name": "AI Agent Parser",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        224,
+        576
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM",
+          "mode": "list",
+          "cachedResultName": "Transportation orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "columns": {
+          "value": {
+            "pickup_address": "={{ $json.output.pickup_address }}",
+            "pickup_location": "={{ $json.output.pickup_location }}",
+            "shipment_number": "={{ $json.output.shipment_number }}",
+            "destination_address": "={{ $json.output.destination_address }}",
+            "temperature_control": "={{ $json.output.temperature_control }}",
+            "expected_pickup_time": "={{ $json.output.expected_pickup_time }}",
+            "destination_store_name": "={{ $json.output.destination_store_name }}",
+            "expected_delivery_time": "={{ $json.output.expected_delivery_time}}"
+          },
+          "schema": [
+            {
+              "id": "shipment_number",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "shipment_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_location",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "pickup_location",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_address",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "pickup_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_longitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "pickup_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_latitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "pickup_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_pickup_time",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "expected_pickup_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temperature_control",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "temperature_control",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_store_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "destination_store_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_address",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "destination_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_longitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "destination_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_latitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "destination_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_delivery_time",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "expected_delivery_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_distance",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "driving_distance",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_time",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "driving_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "shipment_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "64b2719c-b296-4ba4-9343-c7d332735e4e",
+      "name": "Record Email Content",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        624,
+        384
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM",
+          "mode": "list",
+          "cachedResultName": "Transportation orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "shipment_number",
+              "lookupValue": "={{ $json.output.shipment_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd96b06c-0d16-4678-b195-0f4fa93dea9a",
+      "name": "Collect Addresses",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        832,
+        640
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM",
+          "mode": "list",
+          "cachedResultName": "Transportation orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "columns": {
+          "value": {
+            "pickup_latitude": "={{ $json.latitude }}",
+            "shipment_number": "={{ $('AI Agent Parser').item.json.output.shipment_number }}",
+            "pickup_longitude": "={{ $json.longitude }}"
+          },
+          "schema": [
+            {
+              "id": "shipment_number",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "shipment_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_location",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_location",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_address",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_longitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "pickup_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_latitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "pickup_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_pickup_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "expected_pickup_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temperature_control",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "temperature_control",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_store_name",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_store_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_address",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_longitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_latitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_delivery_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "expected_delivery_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_distance",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "driving_distance",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "driving_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "shipment_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "145b637c-3aad-463d-baee-650474cea6d3",
+      "name": "Save Pickup GPS",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1520,
+        432
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4c92077-f294-4e49-8276-20d1441c0c2c",
+              "name": "longitude",
+              "type": "string",
+              "value": "={{ $json.features[0].geometry.coordinates[0] }}"
+            },
+            {
+              "id": "899e5304-e7a1-4ce1-bf9a-f403d74934fb",
+              "name": "latitude",
+              "type": "string",
+              "value": "={{ $json.features[0].geometry.coordinates[1] }}"
+            },
+            {
+              "id": "5b35642b-dda4-42b8-b7bb-1275616bfb59",
+              "name": "borough",
+              "type": "string",
+              "value": "={{ $json.features[0].properties.borough }}"
+            },
+            {
+              "id": "aa74bd9a-f543-48e1-a69b-0e6472bda053",
+              "name": "neighbourhood",
+              "type": "string",
+              "value": "={{ $json.features[0].properties.neighbourhood }}"
+            },
+            {
+              "id": "7f303dc8-4e28-4d46-8e3e-9db00dbcac3a",
+              "name": "localadmin",
+              "type": "string",
+              "value": "={{ $json.features[0].properties.localadmin }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cab76386-06c3-488f-829e-0a0be5b1fe30",
+      "name": "GPS Pickup",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1344,
+        432
+      ],
+      "notesInFlow": true,
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4c92077-f294-4e49-8276-20d1441c0c2c",
+              "name": "longitude",
+              "type": "string",
+              "value": "={{ $json.features[0].geometry.coordinates[0] }}"
+            },
+            {
+              "id": "899e5304-e7a1-4ce1-bf9a-f403d74934fb",
+              "name": "latitude",
+              "type": "string",
+              "value": "={{ $json.features[0].geometry.coordinates[1] }}"
+            },
+            {
+              "id": "5b35642b-dda4-42b8-b7bb-1275616bfb59",
+              "name": "borough",
+              "type": "string",
+              "value": "={{ $json.features[0].properties.borough }}"
+            },
+            {
+              "id": "aa74bd9a-f543-48e1-a69b-0e6472bda053",
+              "name": "neighbourhood",
+              "type": "string",
+              "value": "={{ $json.features[0].properties.neighbourhood }}"
+            },
+            {
+              "id": "7f303dc8-4e28-4d46-8e3e-9db00dbcac3a",
+              "name": "localadmin",
+              "type": "string",
+              "value": "={{ $json.features[0].properties.localadmin }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53e2d5e8-695e-4a7f-898a-b6befa58265a",
+      "name": "GPS Delivery",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1312,
+        640
+      ],
+      "notesInFlow": true,
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM",
+          "mode": "list",
+          "cachedResultName": "Transportation orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "columns": {
+          "value": {
+            "shipment_number": "={{ $('AI Agent Parser').item.json.output.shipment_number }}",
+            "destination_latitude": "={{ $json.latitude }}",
+            "destination_longitude": "={{ $json.longitude }}"
+          },
+          "schema": [
+            {
+              "id": "shipment_number",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "shipment_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_location",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_location",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_address",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_longitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_latitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_pickup_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "expected_pickup_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temperature_control",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "temperature_control",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_store_name",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_store_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_address",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_longitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "destination_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_latitude",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "destination_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_delivery_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "expected_delivery_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_distance",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "driving_distance",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "driving_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "shipment_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5e1ecb8c-09aa-4d44-bf95-c90a9a82c9c8",
+      "name": "Save Delivery GPS",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1536,
+        640
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM",
+          "mode": "list",
+          "cachedResultName": "Transportation orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "shipment_number",
+              "lookupValue": "={{ $json.output.shipment_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e061b81-b8c8-42fc-99fe-8cd95e5ad4b1",
+      "name": "Collect Coordinates",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        848,
+        880
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.openrouteservice.org/v2/directions/driving-hgv",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key"
+            },
+            {
+              "name": "start",
+              "value": "={{ $json.pickup_longitude }}, {{ $json.pickup_latitude }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $json.destination_longitude }}, {{ $json.destination_latitude }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a3917d1d-ef5f-4049-9563-8c8b7d599b5e",
+      "name": "Request Open Route API",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1072,
+        880
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "17wbroY0w6xmw8AT-p2c_n1WbHzmfesz6d1DJbp39fn8",
+          "cachedResultUrl": "",
+          "cachedResultName": "Transportation Orders"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "columns": {
+          "value": {
+            "driving_time": "={{ $json.duration }}",
+            "shipment_number": "={{ $('AI Agent Parser').item.json.output.shipment_number }}",
+            "driving_distance": "={{ $json.distance }}"
+          },
+          "schema": [
+            {
+              "id": "shipment_number",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "shipment_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_location",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_location",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_address",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_longitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pickup_latitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "pickup_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_pickup_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "expected_pickup_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temperature_control",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "temperature_control",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_store_name",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_store_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_address",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_longitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_longitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "destination_latitude",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "destination_latitude",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expected_delivery_time",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "expected_delivery_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_distance",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "driving_distance",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "driving_time",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "driving_time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "shipment_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a3b9e927-79d6-4709-ab15-28aab953d976",
+      "name": "Save Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1472,
+        880
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM",
+          "mode": "list",
+          "cachedResultName": "Transportation orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16hotTBGcdKwBtUVPr89GJKNRUM28hoHtRsrDS-DwhCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "",
+          "cachedResultName": "Orders"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "shipment_number",
+              "lookupValue": "={{ $json.output.shipment_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "711b7ec5-3240-4046-935b-4fb7f3d32311",
+      "name": "Collect Shipment Information",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        272,
+        1104
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNjlfjG4TDsud3mP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the output:\n\n- Shipment Number: {{ $json.shipment_number }}\n- Pickup Location: {{ $json.pickup_location }}\n- Pickup Address: {{ $json.pickup_address }}  \n- Expected Pickup Time: {{ $json.expected_pickup_time }}  \n- Temperature Control: {{ $json.temperature_control }}  \n- Destination: {{ $json.destination_store_name }} \n- Destination Address: {{ $json.destination_address }}\n- Expected Delivery Time: {{ $json.expected_delivery_time }} \n- Driving Distance: {{ $json.driving_distance }} km\n- Estimated Transit Time: {{ $json.driving_time }} min\n- Contact Name: {{ $('AI Agent Parser').item.json.output.sender_name }}\n- Contact Company: {{ $('AI Agent Parser').item.json.output.sender_company }}\n",
+        "options": {
+          "systemMessage": "=You are a logistics assistant working for a transportation company. Your job is to write polite and professional response confirming shipment planification to retail customers.\n\nYour tone should be clear, efficient, and customer-friendly. Keep it concise and formal.\n\nThe confirmation must repeat the key shipment details to avoid confusion and should reassure the customer that the transport has been scheduled.\n\nDo not invent details — only use the provided data. The email must be in **English**.\n\n⚠️ Always format the result in **HTML**, not plain text or Markdown. Use proper HTML tags like `<p>`, `<strong>`, `<br>`, and `<ul><li>` where needed.\n\nYou do not need to add a subject, just the body.\n\nAbout you\n[Name]: LogiGreen Bot\n[Position]: Transportation Planner\n[Company]: LogiGreen Transportation\n[Contact]: logigreenbot@gmail.com\n\n"
+        }
+      },
+      "id": "defec466-5519-4c57-97b8-86b627953979",
+      "name": "AI Agent Reply",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        608,
+        1072
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "25cbf05e-1f83-4c90-9a18-68db2be1aabf",
+      "name": "Reply",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        976,
+        1168
+      ],
+      "webhookId": "2b6b8447-1f25-4ceb-8c5f-e14f6b6f425a",
+      "notesInFlow": true,
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tuegY6D0wSB1BZxD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        784
+      ],
+      "id": "f63ea928-1d87-458d-a0db-5ffbc99afb99",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EmTtchCGoxjKOh4f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        608,
+        1280
+      ],
+      "id": "48618763-b567-4edb-b13a-8270c72fca94",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EmTtchCGoxjKOh4f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.openrouteservice.org/geocode/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.destination_address }}"
+            },
+            {
+              "name": "boundary.country",
+              "value": "=FR"
+            },
+            {
+              "name": "sources",
+              "value": "openstreetmap"
+            },
+            {
+              "name": "size",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9d110a1e-f7a7-4280-af7d-500573d0f74e",
+      "name": "Open Route API Delivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1088,
+        640
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "url": "https://api.openrouteservice.org/geocode/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.pickup_address }}"
+            },
+            {
+              "name": "boundary.country",
+              "value": "=FR"
+            },
+            {
+              "name": "sources",
+              "value": "openstreetmap"
+            },
+            {
+              "name": "size",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b285234e-b875-4e3f-afc2-e97ed17d1919",
+      "name": "Open Route API pickup",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1088,
+        432
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d0acd1a-c049-4353-9fb7-8eb08c138b9c",
+              "name": "distance",
+              "type": "string",
+              "value": "={{ ($json.features[0].properties.segments[0].distance.round()/1000).toFixed(2) }}"
+            },
+            {
+              "id": "2a6ff46a-f620-4dad-a60a-018b8add76d5",
+              "name": "duration",
+              "type": "string",
+              "value": "={{ ($json.features[0].properties.segments[0].duration/60).toFixed(2) }}"
+            },
+            {
+              "id": "de20932f-4eb5-4372-ad6d-64679df104cb",
+              "name": "n_steps",
+              "type": "number",
+              "value": "={{ $json.features[0].properties.segments[0].steps.length }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "abc8d99c-6ae6-444d-97d6-2d0bc5a60b41",
+      "name": "Calculate Driving Time & Distance",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1280,
+        880
+      ],
+      "notesInFlow": true,
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {},
+      "id": "120c4863-5078-41c1-811b-21ebc9638861",
+      "name": "6 sec",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1728,
+        432
+      ],
+      "webhookId": "6ecebf96-14ed-4c7b-b467-eb48c143408e",
+      "typeVersion": 1.1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GPS Pickup": {
+      "main": [
+        [
+          {
+            "node": "Save Pickup GPS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPS Delivery": {
+      "main": [
+        [
+          {
+            "node": "Save Delivery GPS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Parser": {
+      "main": [
+        [
+          {
+            "node": "Collect Coordinates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Record Email Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Collect Addresses",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Collect Shipment Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Pickup GPS": {
+      "main": [
+        [
+          {
+            "node": "6 sec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Addresses": {
+      "main": [
+        [
+          {
+            "node": "Open Route API pickup",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Open Route API Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Coordinates": {
+      "main": [
+        [
+          {
+            "node": "Request Open Route API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Open Route API": {
+      "main": [
+        [
+          {
+            "node": "Calculate Driving Time & Distance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent Parser",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Shipment Information": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open Route API Delivery": {
+      "main": [
+        [
+          {
+            "node": "GPS Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open Route API pickup": {
+      "main": [
+        [
+          {
+            "node": "GPS Pickup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Driving Time & Distance": {
+      "main": [
+        [
+          {
+            "node": "Save Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "f3f042a4-3f37-418d-9f57-47f1ba9477d7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "81dfd9bf9505d5e4e84a282b3c51da07f9d6c2f8414836e4c0764a9b70830a80"
+  },
+  "id": "NlT3Rk7f8G1Fd2RHhmWBq",
+  "tags": []
+}
